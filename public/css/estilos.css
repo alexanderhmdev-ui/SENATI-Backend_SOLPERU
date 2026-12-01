@@ -1,0 +1,257 @@
+/* Bootstrap aporta los componentes; estos estilos solo definen la marca SOLPERU. */
+.container {
+  width: 90%;
+  max-width: none;
+}
+
+body {
+  background-color: #fff;
+  color: #212529;
+  color-scheme: light;
+}
+
+.navbar-solperu {
+  background: #10233f;
+}
+
+.navbar-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-bottom: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.navbar-brand,
+.navbar-solperu .nav-link {
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar-brand {
+  font-weight: 700;
+}
+
+.navbar-brand span {
+  display: block;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.navbar-nav {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar-solperu .nav-link {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.navbar-solperu .nav-link:hover,
+.navbar-solperu .nav-link:focus-visible,
+.navbar-solperu .nav-link.active {
+  background: #213b5d;
+}
+
+.page-heading {
+  margin-bottom: 1.5rem;
+}
+
+.text-body-secondary {
+  color: #64748b !important;
+}
+
+.eyebrow {
+  color: #1769aa;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+}
+
+.card {
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.75rem rgba(16, 35, 63, 0.08);
+}
+
+.table {
+  min-width: 42rem;
+  --bs-table-color: #212529;
+  --bs-table-bg: #fff;
+  --bs-table-striped-color: #212529;
+  --bs-table-striped-bg: #f5f7fa;
+  --bs-table-hover-color: #212529;
+  --bs-table-hover-bg: #edf3f9;
+  --bs-table-border-color: #dce3eb;
+  color: #212529;
+}
+
+.table > thead > tr > th {
+  background-color: #eef2f6;
+  color: #10233f;
+  font-weight: 600;
+}
+
+.form-control,
+.form-select {
+  background-color: #fff;
+  color: #212529;
+  border-color: #cbd5e1;
+}
+
+.form-control::placeholder {
+  color: #64748b;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #1769aa;
+  box-shadow: 0 0 0 0.2rem rgba(23, 105, 170, 0.18);
+}
+
+.btn-solid {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 600;
+  justify-content: center;
+  line-height: 1.5;
+  padding: 0.625rem 1rem;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.theme-primary {
+  background-color: #10233f;
+  border-color: #10233f;
+  color: #fff;
+}
+
+.theme-primary:hover {
+  background-color: #1b385f;
+  border-color: #1b385f;
+  color: #fff;
+}
+
+.theme-danger {
+  background-color: #b42332;
+  border-color: #b42332;
+  color: #fff;
+}
+
+.theme-danger:hover {
+  background-color: #8f1d29;
+  border-color: #8f1d29;
+  color: #fff;
+}
+
+.btn-solid:focus-visible,
+.voto-card:focus-visible {
+  outline: 3px solid rgba(23, 105, 170, 0.45);
+  outline-offset: 2px;
+}
+
+.badge-total,
+.badge-activo,
+.badge-inactivo {
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.3rem 0.65rem;
+}
+
+.badge-total {
+  background: #eaf2fb;
+  color: #24527d;
+}
+
+.badge-activo {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-inactivo {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.process-meta {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.candidato-card {
+  height: 100%;
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.65rem;
+  padding: 1rem;
+}
+
+.slogan {
+  color: #1769aa;
+  font-style: italic;
+}
+
+.propuestas-list {
+  color: #475569;
+  padding-left: 1.25rem;
+}
+
+.voto-card {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #212529;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.voto-card:hover {
+  border-color: #1769aa;
+  background: #f0f7ff;
+  box-shadow: 0 0.25rem 0.75rem rgba(16, 35, 63, 0.08);
+}
+
+.alerta {
+  border-radius: 0.5rem;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+}
+
+.alerta-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.alerta-exito {
+  background: #dcfce7;
+  color: #166534;
+}
+
+@media (max-width: 575.98px) {
+  .navbar-container {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
