@@ -1,40 +1,41 @@
-const API = "/api/sufragios";
-const API_PROCESOS = "/api/procesos";
+﻿var form = document.getElementById("form-validar");
+var selectProceso = document.getElementById("select-proceso");
+var dni = document.getElementById("dni-sufragio");
+var panel = document.getElementById("panel-cedula");
+var lista = document.getElementById("lista-candidatos-voto");
+var electorActual = null;
+var procesoActual = null;
 
-// Gestion del DOM.
-const formValidar = document.getElementById("form-validar");
-const selectProceso = document.getElementById("select-proceso");
-const dni = document.getElementById("dni-sufragio");
-const panelCedula = document.getElementById("panel-cedula");
-const listaCandidatos = document.getElementById("lista-candidatos-voto");
-
-let electorActual = null;
-let procesoActual = null;
-
-// Llena el selector con los procesos electorales.
 async function cargarProcesos() {
   try {
-    const respuesta = await fetch(API_PROCESOS);
-    const resultado = await respuesta.json();
+    var respuesta = await fetch("/api/procesos");
+    var resultado = await respuesta.json();
+    var procesos = resultado.data;
     selectProceso.innerHTML = "";
 
-    resultado.data.forEach((p) => {
-      selectProceso.innerHTML += `
-        <option value="${p.id}">
-          ${p.objetivo} (${p.periodo}) - ${p.habilitado ? "HABILITADO" : "INHABILITADO"}
-        </option>
-      `;
-    });
-  } catch (e) {
-    console.error(e);
+    for (var i = 0; i < procesos.length; i++) {
+      var proceso = procesos[i];
+      selectProceso.innerHTML += '<option value="' + proceso.id + '">' +
+        proceso.objetivo + " (" + proceso.periodo + ")</option>";
+    }
+  } catch (error) {
+    console.log(error);
   }
 }
 
-// Valida al elector y muestra las opciones de voto.
-async function validarElector(idProceso, numeroDni) {
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+  validarElector();
+});
+
+async function validarElector() {
+  panel.style.display = "none";
+
   try {
-    const respuesta = await fetch(`${API}/validar/${idProceso}/${numeroDni}`);
-    const resultado = await respuesta.json();
+    var respuesta = await fetch(
+      "/api/sufragios/validar/" + selectProceso.value + "/" + dni.value.trim()
+    );
+    var resultado = await respuesta.json();
 
     if (!resultado.ok) {
       alert(resultado.message);
@@ -45,35 +46,36 @@ async function validarElector(idProceso, numeroDni) {
     procesoActual = resultado.data.proceso;
 
     document.getElementById("datos-elector").textContent =
-      `Elector: ${electorActual.nombres} ${electorActual.apellidos} (DNI: ${electorActual.dni})`;
+      "Elector: " + electorActual.nombres + " " + electorActual.apellidos +
+      " (DNI: " + electorActual.dni + ")";
 
-    listaCandidatos.innerHTML = "";
+    var candidatos = resultado.data.candidatos;
+    lista.innerHTML = "";
 
-    resultado.data.candidatos.forEach((c, i) => {
-      listaCandidatos.innerHTML += `
-        <div class="col-12 col-md-6 col-xl-4">
-          <button type="button" class="voto-card p-3" onclick="confirmarVoto(${c.id}, '${c.nombres} ${c.apellidos}')">
-            <span class="d-block fw-semibold mb-2">Opcion #${i + 1}: ${c.nombres} ${c.apellidos}</span>
-            <span class="slogan d-block mb-3">"${c.slogan}"</span>
-            <span class="btn-solid theme-primary d-inline-flex align-items-center px-3 py-2">Seleccionar candidato</span>
-          </button>
-        </div>
-      `;
-    });
+    if (candidatos.length === 0) {
+      lista.innerHTML = '<p class="empty-cell">No hay candidatos inscritos. Regístralos en <a href="procesos.html">Procesos</a>.</p>';
+    } else {
+      for (var i = 0; i < candidatos.length; i++) {
+        var candidato = candidatos[i];
 
-    panelCedula.style.display = "";
-  } catch (e) {
-    console.error(e);
+        lista.innerHTML += '<div class="ballot-option"><button class="ballot-card" onclick="confirmarVoto(' +
+          candidato.id + ')"><span class="ballot-name">Opción #' + (i + 1) + ": " +
+          candidato.nombres + " " + candidato.apellidos + '</span><span class="slogan">"' +
+          candidato.slogan + '"</span><span class="ballot-choice">Elegir</span></button></div>';
+      }
+    }
+
+    panel.style.display = "";
+  } catch (error) {
+    console.log(error);
   }
 }
 
-// Registra el voto en la API REST.
-async function confirmarVoto(idCandidato, nombreCandidato) {
-  const confirmar = confirm(`¿Estas seguro que desea registrar su voto por ${nombreCandidato}?`);
-  if (!confirmar) return;
+async function confirmarVoto(idCandidato) {
+  if (!confirm("¿Confirmas tu voto?")) return;
 
   try {
-    const respuesta = await fetch(API, {
+    var respuesta = await fetch("/api/sufragios", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -82,27 +84,19 @@ async function confirmarVoto(idCandidato, nombreCandidato) {
         id_candidato: idCandidato
       })
     });
-    const resultado = await respuesta.json();
-
-    if (!resultado.ok) {
-      console.error("No se pudo registrar el voto");
-      alert(resultado.message);
-      return;
-    }
+    var resultado = await respuesta.json();
 
     alert(resultado.message);
-    panelCedula.style.display = "none";
-    dni.value = "";
-    electorActual = null;
-    procesoActual = null;
-  } catch (e) {
-    console.error(e);
+
+    if (resultado.ok) {
+      panel.style.display = "none";
+      form.reset();
+      electorActual = null;
+      procesoActual = null;
+    }
+  } catch (error) {
+    console.log(error);
   }
 }
-
-formValidar.addEventListener("submit", function (e) {
-  e.preventDefault();
-  validarElector(selectProceso.value, dni.value.trim());
-});
 
 cargarProcesos();

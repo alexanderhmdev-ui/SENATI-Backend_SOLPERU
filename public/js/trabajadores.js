@@ -1,117 +1,81 @@
-const API = "/api/trabajadores";
+﻿var API = "/api/trabajadores";
+var form = document.getElementById("form-trabajador");
+var cuerpo = document.getElementById("tabla-trabajadores");
+var total = document.getElementById("total-trabajadores");
 
-// Gestion del DOM.
-const formTrabajador = document.getElementById("form-trabajador");
-const cuerpoTabla = document.getElementById("tabla-trabajadores");
-const totalTrabajadores = document.getElementById("total-trabajadores");
-const dni = document.getElementById("dni");
-const apellidos = document.getElementById("apellidos");
-const nombres = document.getElementById("nombres");
-const genero = document.getElementById("genero");
-const fechaNacimiento = document.getElementById("fechanacimiento");
-const tipoContrato = document.getElementById("tipocontrato");
-
-// Renderiza los trabajadores en la tabla.
-function dibujarTabla(trabajadores) {
-  totalTrabajadores.textContent = trabajadores.length;
-
-  if (trabajadores.length === 0) {
-    cuerpoTabla.innerHTML = "<tr><td colspan='8' class='text-center'>No hay trabajadores</td></tr>";
-    return;
-  }
-
-  cuerpoTabla.innerHTML = "";
-
-  trabajadores.forEach((t) => {
-    cuerpoTabla.innerHTML += `
-      <tr>
-        <td>${t.id}</td>
-        <td>${t.dni}</td>
-        <td>${t.apellidos}</td>
-        <td>${t.nombres}</td>
-        <td>${t.genero}</td>
-        <td>${String(t.fechanacimiento).split("T")[0]}</td>
-        <td>${t.tipocontrato.toUpperCase()}</td>
-        <td>
-          <button type="button" onclick="eliminarTrabajador(${t.id})" class="btn-sm btn-solid theme-danger">Eliminar</button>
-        </td>
-      </tr>
-    `;
-  });
-}
-
-// Consulta la API REST para listar los trabajadores.
 async function cargarTrabajadores() {
   try {
-    const respuesta = await fetch(API);
-    const resultado = await respuesta.json();
-    dibujarTabla(resultado.data);
-  } catch (e) {
-    console.error(e);
+    var respuesta = await fetch(API);
+    var resultado = await respuesta.json();
+    var trabajadores = resultado.data;
+    total.textContent = trabajadores.length;
+
+    if (trabajadores.length === 0) {
+      cuerpo.innerHTML = '<tr><td colspan="8">No hay trabajadores registrados.</td></tr>';
+    } else {
+      cuerpo.innerHTML = "";
+      for (var i = 0; i < trabajadores.length; i++) {
+        var trabajador = trabajadores[i];
+
+        cuerpo.innerHTML += "<tr><td>" + trabajador.id + "</td><td>" + trabajador.dni +
+          "</td><td>" + trabajador.apellidos + "</td><td>" + trabajador.nombres + "</td><td>" +
+          trabajador.genero + "</td><td>" + String(trabajador.fechanacimiento).slice(0, 10) +
+          "</td><td>" + trabajador.tipocontrato.toUpperCase() +
+          '</td><td><button class="button button-danger" onclick="eliminarTrabajador(' +
+          trabajador.id + ')">Eliminar</button></td></tr>';
+      }
+    }
+  } catch (error) {
+    console.log(error);
   }
 }
 
-// Elimina un trabajador por su ID.
 async function eliminarTrabajador(id) {
-  const confirmar = confirm("¿Estas seguro de eliminar este trabajador?");
-  if (!confirmar) return;
+  if (!confirm("¿Eliminar este trabajador?")) return;
 
   try {
-    const respuesta = await fetch(`${API}/${id}`, { method: "DELETE" });
-    const resultado = await respuesta.json();
+    var respuesta = await fetch(API + "/" + id, { method: "DELETE" });
+    var resultado = await respuesta.json();
 
-    if (!resultado.ok) {
-      console.error("No se pudo eliminar el trabajador");
-      return;
-    }
-
-    cargarTrabajadores();
     alert(resultado.message);
-  } catch (e) {
-    console.error(e);
+    if (resultado.ok) cargarTrabajadores();
+  } catch (error) {
+    console.log(error);
   }
 }
 
-// Registra un trabajador mediante la API REST.
-async function guardarTrabajador() {
-  const trabajador = {
-    dni: dni.value.trim(),
-    apellidos: apellidos.value.trim(),
-    nombres: nombres.value.trim(),
-    genero: genero.value,
-    fechanacimiento: fechaNacimiento.value,
-    tipocontrato: tipoContrato.value
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+  if (!confirm("¿Registrar este trabajador?")) return;
+
+  var trabajador = {
+    dni: document.getElementById("dni").value.trim(),
+    apellidos: document.getElementById("apellidos").value.trim(),
+    nombres: document.getElementById("nombres").value.trim(),
+    genero: document.getElementById("genero").value,
+    fechanacimiento: document.getElementById("fechanacimiento").value,
+    tipocontrato: document.getElementById("tipocontrato").value
   };
 
   try {
-    const respuesta = await fetch(API, {
+    var respuesta = await fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(trabajador)
     });
-    const resultado = await respuesta.json();
+    var resultado = await respuesta.json();
 
     if (!resultado.ok) {
-      console.error("No se pudo registrar el trabajador");
       alert(resultado.message);
       return;
     }
 
+    form.reset();
+    document.getElementById("dni").focus();
     cargarTrabajadores();
-    formTrabajador.reset();
-    dni.focus();
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.log(error);
   }
-}
-
-formTrabajador.addEventListener("submit", function (e) {
-  e.preventDefault();
-
-  const confirmar = confirm("¿Estas seguro de registrar el trabajador?");
-  if (!confirmar) return;
-
-  guardarTrabajador();
 });
 
 cargarTrabajadores();
